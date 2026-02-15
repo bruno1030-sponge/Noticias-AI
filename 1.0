@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Noticias Verificadas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow:
+        0 24px 60px rgba(15,23,42,0.9),
+        0 0 0 1px rgba(15,23,42,0.9);
+      padding: 24px 28px 28px;
+      backdrop-filter: blur(18px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 20%, #38bdf8, #0ea5e9 40%, #0369a1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,0.8),
+        0 12px 30px rgba(56,189,248,0.45);
+    }
+
+    .title-block h1 {
+      font-size: 20px;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verified-pill {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(52,211,153,0.4);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verified-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #6ee7b7;
+      box-shadow: 0 0 0 4px rgba(16,185,129,0.25);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .trust-indicator {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-bar {
+      width: 80px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .trust-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      width: 92%;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      padding: 6px 10px 6px 12px;
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+      width: 160px;
+    }
+
+    .search-box input::placeholder {
+      color: #6b7280;
+    }
+
+    .search-icon {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.12), transparent 55%);
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.35);
+      padding: 14px 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(56,189,248,0.12), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(59,130,246,0.12), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .panel-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .topic-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease-out;
+    }
+
+    .topic-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.7);
+    }
+
+    .topic-btn.active {
+      border-color: rgba(56,189,248,0.9);
+      color: #e0f2fe;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.25), rgba(15,23,42,0.95));
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9), 0 0 20px rgba(56,189,248,0.35);
+    }
+
+    .topic-btn.active .topic-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.35);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #9ca3af;
+      background: rgba(15,23,42,0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-pill span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.7);
+    }
+
+    .filter-pill.strong {
+      border-color: rgba(52,211,153,0.7);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+    }
+
+    .filter-pill.strong span {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.35);
+    }
+
+    .meta {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .meta strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .meta-badge {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+    }
+
+    .news-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .news-header h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .news-header small {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .news-card {
+      background: rgba(15,23,42,0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.4);
+      padding: 10px 11px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .news-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.18), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+      pointer-events: none;
+    }
+
+    .news-card:hover::before {
+      opacity: 1;
+    }
+
+    .news-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .news-topic {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+
+    .news-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .news-summary {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .news-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .news-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #4b5563;
+    }
+
+    .news-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .badge-verified {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(52,211,153,0.7);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .badge-verified span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.35);
+    }
+
+    .confidence {
+      font-size: 10px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    .confidence strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .confidence-bar {
+      width: 80px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      width: 80%;
+    }
+
+    .source {
+      font-size: 10px;
+      color: #6b7280;
+      text-align: right;
+    }
+
+    .source strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    @media (max-width: 840px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        align-items: flex-start;
+      }
+      .search-box input {
+        width: 120px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 18px 16px 20px;
+        border-radius: 18px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .news-card {
+        grid-template-columns: 1fr;
+      }
+      .news-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">N</div>
+        <div class="title-block">
+          <div class="verified-pill">
+            <span class="verified-dot"></span>
+            Noticias verificadas
+          </div>
+          <h1>Tu panel de noticias confiables</h1>
+          <p class="subtitle">
+            Elige un tema y revisa solo notas con fuentes verificadas y contexto claro.
+          </p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="trust-indicator">
+          Nivel de verificación
+          <div class="trust-bar">
+            <div class="trust-bar-fill"></div>
+          </div>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Buscar en titulares..." />
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Panel izquierdo: temas y filtros -->
+      <aside class="panel">
+        <div class="panel-content">
+          <div class="panel-title">Temas disponibles</div>
+          <div class="topics">
+            <button class="topic-btn active" data-topic="todas">
+              <span class="topic-dot"></span>
+              Todas
+            </button>
+            <button class="topic-btn" data-topic="politica">
+              <span class="topic-dot"></span>
+              Política
+            </button>
+            <button class="topic-btn" data-topic="tecnologia">
+              <span class="topic-dot"></span>
+              Tecnología
+            </button>
+            <button class="topic-btn" data-topic="salud">
+              <span class="topic-dot"></span>
+              Salud
+            </button>
+            <button class="topic-btn" data-topic="economia">
+              <span class="topic-dot"></span>
+              Economía
+            </button>
+            <button class="topic-btn" data-topic="medioambiente">
+              <span class="topic-dot"></span>
+              Medio ambiente
+            </button>
+          </div>
+
+          <div class="panel-title" style="margin-top: 8px;">Filtros de confianza</div>
+          <div class="filters">
+            <div class="filter-pill strong">
+              <span></span>
+              Fuentes verificadas
+            </div>
+            <div class="filter-pill">
+              <span></span>
+              Sin titulares sensacionalistas
+            </div>
+            <div class="filter-pill">
+              <span></span>
+              Contexto y datos incluidos
+            </div>
+          </div>
+
+          <div class="meta">
+            <span>Artículos cargados: <strong id="countLabel">0</strong></span>
+            <span class="meta-badge">Actualizado en tiempo real*</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Panel derecho: noticias -->
+      <main class="panel">
+        <div class="panel-content">
+          <div class="news-header">
+            <div>
+              <h2>Noticias verificadas</h2>
+              <small id="currentTopicLabel">Mostrando: todas las categorías</small>
+            </div>
+            <small>*Ejemplo de interfaz, sin conexión a fuentes reales</small>
+          </div>
+
+          <div id="newsList" class="news-list">
+            <!-- Noticias se insertan aquí con JavaScript -->
+          </div>
+
+          <div id="emptyState" class="empty-state" style="display: none;">
+            <strong>No encontramos noticias para tu búsqueda.</strong><br />
+            Prueba con otro tema o limpia el texto de búsqueda.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Datos de ejemplo (simulan noticias verificadas)
+    const newsData = [
+      {
+        id: 1,
+        topic: "politica",
+        topicLabel: "Política",
+        title: "Reforma electoral avanza con consenso parcial",
+        summary:
+          "Legisladores de distintos partidos acuerdan puntos clave de una reforma que busca mejorar la transparencia en procesos electorales.",
+        source: "Instituto Nacional Electoral + medios verificados",
+        time: "hace 2 h",
+        region: "México",
+        confidence: 0.92
+      },
+      {
+        id: 2,
+        topic: "tecnologia",
+        topicLabel: "Tecnología",
+        title: "Nuevas regulaciones para uso responsable de IA",
+        summary:
+          "Organismos internacionales publican lineamientos para el desarrollo y uso ético de sistemas de inteligencia artificial.",
+        source: "Organización internacional + análisis independiente",
+        time: "hace 3 h",
+        region: "Global",
+        confidence: 0.95
+      },
+      {
+        id: 3,
+        topic: "salud",
+        topicLabel: "Salud",
+        title: "Estudio confirma efectividad de nuevas vacunas estacionales",
+        summary:
+          "Investigación revisada por pares muestra una alta efectividad en la reducción de hospitalizaciones por enfermedades respiratorias.",
+        source: "Revista científica revisada por pares",
+        time: "hace 5 h",
+        region: "Latinoamérica",
+        confidence: 0.97
+      },
+      {
+        id: 4,
+        topic: "economia",
+        topicLabel: "Economía",
+        title: "Inflación muestra tendencia a la baja por tercer mes",
+        summary:
+          "Indicadores oficiales señalan una desaceleración sostenida de la inflación, con impacto positivo en la canasta básica.",
+        source: "Banco central + institutos de estadística",
+        time: "hace 1 día",
+        region: "México",
+        confidence: 0.9
+      },
+      {
+        id: 5,
+        topic: "medioambiente",
+        topicLabel: "Medio ambiente",
+        title: "Ciudades adoptan planes de movilidad sustentable",
+        summary:
+          "Nuevas políticas priorizan transporte público y movilidad activa para reducir emisiones y mejorar la calidad del aire.",
+        source: "Gobiernos locales + organizaciones ambientales",
+        time: "hace 8 h",
+        region: "Latinoamérica",
+        confidence: 0.93
+      },
+      {
+        id: 6,
+        topic: "tecnologia",
+        topicLabel: "Tecnología",
+        title: "Conectividad 5G se expande con enfoque en seguridad",
+        summary:
+          "Operadores y reguladores trabajan en estándares de seguridad para proteger datos en redes de alta velocidad.",
+        source: "Operadores de red + organismos reguladores",
+        time: "hace 6 h",
+        region: "Global",
+        confidence: 0.9
+      }
+    ];
+
+    const topicButtons = document.querySelectorAll(".topic-btn");
+    const newsList = document.getElementById("newsList");
+    const emptyState = document.getElementById("emptyState");
+    const currentTopicLabel = document.getElementById("currentTopicLabel");
+    const countLabel = document.getElementById("countLabel");
+    const searchInput = document.getElementById("searchInput");
+
+    let currentTopic = "todas";
+    let currentSearch = "";
+
+    function renderNews() {
+      newsList.innerHTML = "";
+
+      const filtered = newsData.filter((item) => {
+        const matchTopic = currentTopic === "todas" || item.topic === currentTopic;
+        const matchSearch =
+          !currentSearch ||
+          item.title.toLowerCase().includes(currentSearch) ||
+          item.summary.toLowerCase().includes(currentSearch);
+        return matchTopic && matchSearch;
+      });
+
+      countLabel.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        newsList.style.display = "none";
+        return;
+      } else {
+        emptyState.style.display = "none";
+        newsList.style.display = "flex";
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "news-card";
+
+        card.innerHTML = `
+          <div class="news-main">
+            <div class="news-topic">${item.topicLabel}</div>
+            <div class="news-title">${item.title}</div>
+            <div class="news-summary">${item.summary}</div>
+            <div class="news-meta">
+              <span><span class="dot"></span>${item.time}</span>
+              <span><span class="dot"></span>${item.region}</span>
+            </div>
+          </div>
+          <div class="news-side">
+            <div class="badge-verified">
+              <span></span>
+              Verificado
+            </div>
+            <div class="confidence">
+              Confianza estimada: <strong>${Math.round(item.confidence * 100)}%</strong>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${item.confidence * 100}%;"></div>
+              </div>
+            </div>
+            <div class="source">
+              Fuente base:<br />
+              <strong>${item.source}</strong>
+            </div>
+          </div>
+        `;
+
+        newsList.appendChild(card);
+      });
+    }
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        topicButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTopic = btn.getAttribute("data-topic");
+
+        if (currentTopic === "todas") {
+          currentTopicLabel.textContent = "Mostrando: todas las categorías";
+        } else {
+          const label = btn.textContent.trim();
+          currentTopicLabel.textContent = "Mostrando: " + label;
+        }
+
+        renderNews();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      currentSearch = e.target.value.toLowerCase();
+      renderNews();
+    });
+
+    // Render inicial
+    renderNews();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Noticias Verificadas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow:
+        0 24px 60px rgba(15,23,42,0.9),
+        0 0 0 1px rgba(15,23,42,0.9);
+      padding: 24px 28px 28px;
+      backdrop-filter: blur(18px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 20%, #38bdf8, #0ea5e9 40%, #0369a1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,0.8),
+        0 12px 30px rgba(56,189,248,0.45);
+    }
+
+    .title-block h1 {
+      font-size: 20px;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verified-pill {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(52,211,153,0.4);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verified-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #6ee7b7;
+      box-shadow: 0 0 0 4px rgba(16,185,129,0.25);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .trust-indicator {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-bar {
+      width: 80px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .trust-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      width: 92%;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      padding: 6px 10px 6px 12px;
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+      width: 160px;
+    }
+
+    .search-box input::placeholder {
+      color: #6b7280;
+    }
+
+    .search-icon {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.12), transparent 55%);
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.35);
+      padding: 14px 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(56,189,248,0.12), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(59,130,246,0.12), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .panel-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .topic-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease-out;
+    }
+
+    .topic-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.7);
+    }
+
+    .topic-btn.active {
+      border-color: rgba(56,189,248,0.9);
+      color: #e0f2fe;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.25), rgba(15,23,42,0.95));
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9), 0 0 20px rgba(56,189,248,0.35);
+    }
+
+    .topic-btn.active .topic-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.35);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #9ca3af;
+      background: rgba(15,23,42,0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-pill span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.7);
+    }
+
+    .filter-pill.strong {
+      border-color: rgba(52,211,153,0.7);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+    }
+
+    .filter-pill.strong span {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.35);
+    }
+
+    .meta {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .meta strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .meta-badge {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+    }
+
+    .news-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .news-header h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .news-header small {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .news-card {
+      background: rgba(15,23,42,0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.4);
+      padding: 10px 11px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .news-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.18), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+      pointer-events: none;
+    }
+
+    .news-card:hover::before {
+      opacity: 1;
+    }
+
+    .news-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .news-topic {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+
+    .news-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .news-summary {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .news-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .news-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #4b5563;
+    }
+
+    .news-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .badge-verified {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(52,211,153,0.7);
+      color: #6ee7b7;
+      background: rgba(6,95,70,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .badge-verified span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.35);
+    }
+
+    .confidence {
+      font-size: 10px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    .confidence strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .confidence-bar {
+      width: 80px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      width: 80%;
+    }
+
+    .source {
+      font-size: 10px;
+      color: #6b7280;
+      text-align: right;
+    }
+
+    .source strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    @media (max-width: 840px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        align-items: flex-start;
+      }
+      .search-box input {
+        width: 120px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 18px 16px 20px;
+        border-radius: 18px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .news-card {
+        grid-template-columns: 1fr;
+      }
+      .news-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">N</div>
+        <div class="title-block">
+          <div class="verified-pill">
+            <span class="verified-dot"></span>
+            Noticias verificadas
+          </div>
+          <h1>Tu panel de noticias confiables</h1>
+          <p class="subtitle">
+            Elige un tema y revisa solo notas con fuentes verificadas y contexto claro.
+          </p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="trust-indicator">
+          Nivel de verificación
+          <div class="trust-bar">
+            <div class="trust-bar-fill"></div>
+          </div>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Buscar en titulares..." />
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Panel izquierdo: temas y filtros -->
+      <aside class="panel">
+        <div class="panel-content">
+          <div class="panel-title">Temas disponibles</div>
+          <div class="topics">
+            <button class="topic-btn active" data-topic="todas">
+              <span class="topic-dot"></span>
+              Todas
+            </button>
+            <button class="topic-btn" data-topic="politica">
+              <span class="topic-dot"></span>
+              Política
+            </button>
+            <button class="topic-btn" data-topic="tecnologia">
+              <span class="topic-dot"></span>
+              Tecnología
+            </button>
+            <button class="topic-btn" data-topic="salud">
+              <span class="topic-dot"></span>
+              Salud
+            </button>
+            <button class="topic-btn" data-topic="economia">
+              <span class="topic-dot"></span>
+              Economía
+            </button>
+            <button class="topic-btn" data-topic="medioambiente">
+              <span class="topic-dot"></span>
+              Medio ambiente
+            </button>
+          </div>
+
+          <div class="panel-title" style="margin-top: 8px;">Filtros de confianza</div>
+          <div class="filters">
+            <div class="filter-pill strong">
+              <span></span>
+              Fuentes verificadas
+            </div>
+            <div class="filter-pill">
+              <span></span>
+              Sin titulares sensacionalistas
+            </div>
+            <div class="filter-pill">
+              <span></span>
+              Contexto y datos incluidos
+            </div>
+          </div>
+
+          <div class="meta">
+            <span>Artículos cargados: <strong id="countLabel">0</strong></span>
+            <span class="meta-badge">Actualizado en tiempo real*</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Panel derecho: noticias -->
+      <main class="panel">
+        <div class="panel-content">
+          <div class="news-header">
+            <div>
+              <h2>Noticias verificadas</h2>
+              <small id="currentTopicLabel">Mostrando: todas las categorías</small>
+            </div>
+            <small>*Ejemplo de interfaz, sin conexión a fuentes reales</small>
+          </div>
+
+          <div id="newsList" class="news-list">
+            <!-- Noticias se insertan aquí con JavaScript -->
+          </div>
+
+          <div id="emptyState" class="empty-state" style="display: none;">
+            <strong>No encontramos noticias para tu búsqueda.</strong><br />
+            Prueba con otro tema o limpia el texto de búsqueda.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Datos de ejemplo (simulan noticias verificadas)
+    const newsData = [
+      {
+        id: 1,
+        topic: "politica",
+        topicLabel: "Política",
+        title: "Reforma electoral avanza con consenso parcial",
+        summary:
+          "Legisladores de distintos partidos acuerdan puntos clave de una reforma que busca mejorar la transparencia en procesos electorales.",
+        source: "Instituto Nacional Electoral + medios verificados",
+        time: "hace 2 h",
+        region: "México",
+        confidence: 0.92
+      },
+      {
+        id: 2,
+        topic: "tecnologia",
+        topicLabel: "Tecnología",
+        title: "Nuevas regulaciones para uso responsable de IA",
+        summary:
+          "Organismos internacionales publican lineamientos para el desarrollo y uso ético de sistemas de inteligencia artificial.",
+        source: "Organización internacional + análisis independiente",
+        time: "hace 3 h",
+        region: "Global",
+        confidence: 0.95
+      },
+      {
+        id: 3,
+        topic: "salud",
+        topicLabel: "Salud",
+        title: "Estudio confirma efectividad de nuevas vacunas estacionales",
+        summary:
+          "Investigación revisada por pares muestra una alta efectividad en la reducción de hospitalizaciones por enfermedades respiratorias.",
+        source: "Revista científica revisada por pares",
+        time: "hace 5 h",
+        region: "Latinoamérica",
+        confidence: 0.97
+      },
+      {
+        id: 4,
+        topic: "economia",
+        topicLabel: "Economía",
+        title: "Inflación muestra tendencia a la baja por tercer mes",
+        summary:
+          "Indicadores oficiales señalan una desaceleración sostenida de la inflación, con impacto positivo en la canasta básica.",
+        source: "Banco central + institutos de estadística",
+        time: "hace 1 día",
+        region: "México",
+        confidence: 0.9
+      },
+      {
+        id: 5,
+        topic: "medioambiente",
+        topicLabel: "Medio ambiente",
+        title: "Ciudades adoptan planes de movilidad sustentable",
+        summary:
+          "Nuevas políticas priorizan transporte público y movilidad activa para reducir emisiones y mejorar la calidad del aire.",
+        source: "Gobiernos locales + organizaciones ambientales",
+        time: "hace 8 h",
+        region: "Latinoamérica",
+        confidence: 0.93
+      },
+      {
+        id: 6,
+        topic: "tecnologia",
+        topicLabel: "Tecnología",
+        title: "Conectividad 5G se expande con enfoque en seguridad",
+        summary:
+          "Operadores y reguladores trabajan en estándares de seguridad para proteger datos en redes de alta velocidad.",
+        source: "Operadores de red + organismos reguladores",
+        time: "hace 6 h",
+        region: "Global",
+        confidence: 0.9
+      }
+    ];
+
+    const topicButtons = document.querySelectorAll(".topic-btn");
+    const newsList = document.getElementById("newsList");
+    const emptyState = document.getElementById("emptyState");
+    const currentTopicLabel = document.getElementById("currentTopicLabel");
+    const countLabel = document.getElementById("countLabel");
+    const searchInput = document.getElementById("searchInput");
+
+    let currentTopic = "todas";
+    let currentSearch = "";
+
+    function renderNews() {
+      newsList.innerHTML = "";
+
+      const filtered = newsData.filter((item) => {
+        const matchTopic = currentTopic === "todas" || item.topic === currentTopic;
+        const matchSearch =
+          !currentSearch ||
+          item.title.toLowerCase().includes(currentSearch) ||
+          item.summary.toLowerCase().includes(currentSearch);
+        return matchTopic && matchSearch;
+      });
+
+      countLabel.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        newsList.style.display = "none";
+        return;
+      } else {
+        emptyState.style.display = "none";
+        newsList.style.display = "flex";
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "news-card";
+
+        card.innerHTML = `
+          <div class="news-main">
+            <div class="news-topic">${item.topicLabel}</div>
+            <div class="news-title">${item.title}</div>
+            <div class="news-summary">${item.summary}</div>
+            <div class="news-meta">
+              <span><span class="dot"></span>${item.time}</span>
+              <span><span class="dot"></span>${item.region}</span>
+            </div>
+          </div>
+          <div class="news-side">
+            <div class="badge-verified">
+              <span></span>
+              Verificado
+            </div>
+            <div class="confidence">
+              Confianza estimada: <strong>${Math.round(item.confidence * 100)}%</strong>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${item.confidence * 100}%;"></div>
+              </div>
+            </div>
+            <div class="source">
+              Fuente base:<br />
+              <strong>${item.source}</strong>
+            </div>
+          </div>
+        `;
+
+        newsList.appendChild(card);
+      });
+    }
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        topicButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTopic = btn.getAttribute("data-topic");
+
+        if (currentTopic === "todas") {
+          currentTopicLabel.textContent = "Mostrando: todas las categorías";
+        } else {
+          const label = btn.textContent.trim();
+          currentTopicLabel.textContent = "Mostrando: " + label;
+        }
+
+        renderNews();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      currentSearch = e.target.value.toLowerCase();
+      renderNews();
+    });
+
+    // Render inicial
+    renderNews();
+  </script>
+</body>
+</html>
